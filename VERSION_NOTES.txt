@@ -1,0 +1,83 @@
+DAILY SITE REPORT APP
+=====================
+Version 1.0 - 15 December 2026
+Builds the daily site report (Word .docx) in the layout of the sample report "166-IES-009-2024 ... 5th November 2026".
+The app layout (Home tab, numbered sections, check, download, save / next day) is borrowed from the KeRRA daily report app.
+
+SECTIONS IN THE APP (same order as the Word file)
+-------------------------------------------------
+ 1. Date and day        date picker, weekday (automatic), day number (DAY 166), optional weekday on the cover
+    Cover page details  contractor, project, client, logo (defaults taken from the sample; open the expander to change)
+ 2. Activities          title + short description + photos, each photo with its own caption
+                        (Introduction and "Summary of today's activities" are made from the titles;
+                         start a description line with "- " to make a bullet)
+ 3. Materials received  note, photos with captions, and a table row per material:
+                        DATE, MATERIAL, DESCRIPTION, QUANTITY, TIME, REMARKS
+ 4. Workers on site     category + number, total worked out
+ 5. Machines on site    optional note + photos with captions
+ 6. Site instructions   optional note + photos with captions
+ 7. General site issues text
+ 8. Weather             photo with caption + how the weather was
+ 9. Site safety         text
+10. Accidents and incidents  text
+
+MATERIALS TABLE THAT KEEPS GROWING
+----------------------------------
+ - data\materials_log.json holds every material received. It starts with the 357 rows read from your sample report.
+ - Every report prints the whole log followed by today's rows. The date is shown once per day, as in the sample.
+ - When you press "Generate Word report", today's rows are added to the log (tick box above the button).
+   Generating the same day again replaces that day's rows - it never duplicates them.
+ - The "Materials log" tab lets you correct, add or delete rows, import the table from an older Word report,
+   and download / restore a backup (.json).
+
+PHOTOS
+------
+ - Two per row in a bordered table; a new row is added only when there are more photos (an odd photo leaves one empty cell).
+ - Every photo is cut to the same size (Portrait 3:4 like the sample, or Landscape 4:3) and centred in its cell.
+ - "Figure n: caption" sits directly under the photo. The caption block is centred in the cell, the text inside is left aligned.
+ - Figure numbers run through the whole report. A single weather photo goes in one centred cell, as in the sample.
+ - Option "Fit whole photo (white edges)" shows the full photo instead of cutting it.
+
+NEXT DAY
+--------
+ "Download saved report (.json)" at the bottom of the Daily report tab keeps everything except the photos.
+ Next day: Start from a saved report -> "Start the next day's report": date + 1, day number + 1, cover details and
+ workers kept; activities, today's materials, weather and photos cleared (yesterday's materials are already in the log).
+
+DIFFERENCES FROM THE SAMPLE (deliberate - please check)
+-------------------------------------------------------
+ - The cover is on ONE page (line spacing 1.5 instead of 2.0, constant COVER_LINE_SPACING in report_docx.py).
+   In the sample the cover spills onto a second page.
+ - Photos of the materials received are in their own bordered table directly above the materials table (in the sample
+   they are the first row of the materials table). This lets the table heading repeat on every page.
+ - The caption is a centred indented paragraph, not a Word text box (looks the same and moves with the photo).
+ - "The total number of workers on site was N" is calculated from the table (the sample says 12 but its table totals 16).
+ - The sample cover date reads 05th OCTOBER 2026 although its latest materials entry is 05/11/2026; the app uses the date you pick.
+ - Materials table text is 11 pt (the sample uses 12 pt) so that DATE and QUANTITY do not break across two lines.
+
+PLEASE CHECK / LIMITATIONS
+--------------------------
+ - The Word file was checked by converting it to PDF with LibreOffice. It was not opened in Microsoft Word itself -
+   open one report in Word and check it before relying on it. The cover uses the SimSun font as in the sample.
+ - Photos are not stored in the saved file - add them again when reopening a report.
+ - Photos are cut (centre crop) to the chosen shape, so a landscape photo in a portrait frame loses its sides.
+ - On Streamlit Community Cloud the disk is reset when the app restarts: download the materials log after each report
+   (Materials log tab) and restore it when needed. On a PC (run_daily_report_app.bat) the log is kept in the data folder.
+
+FILES (keep them all in ONE folder)
+-----------------------------------
+ app.py                    start-up file: Home, Daily report and Materials log tabs
+ version.py                version number
+ report_data.py            defaults, date / time helpers, materials log, save / reopen / carry forward
+ report_docx.py            builds the Word report
+ logo.png                  Infrex logo taken from the sample (cover page and Home page)
+ data\materials_log.json   the materials log (created / updated by the app)
+ requirements.txt          Python packages (streamlit, python-docx, pillow, pandas)
+ run_daily_report_app.bat  Windows launcher (double-click to start the app)
+ .streamlit\config.toml    blue colour theme
+
+HOW TO INSTALL
+--------------
+ 1. Copy the whole folder to the PC.
+ 2. Double-click run_daily_report_app.bat. The first time it sets itself up (internet needed once).
+ Or: pip install -r requirements.txt, then: streamlit run app.py
